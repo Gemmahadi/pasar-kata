@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasar Kata — 7 nights, 5 stalls, 240 chain-words, 3 juragan bosses</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div class="awning" aria-hidden="true"></div>
+  <div class="lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- ============ START ============ -->
+  <section id="screen-start" class="screen">
+    <div class="title-block">
+      <div class="kicker">A YOGYAKARTA NIGHT-MARKET WORD GAME</div>
+      <h1>🏮 PASAR KATA 🏮</h1>
+      <p class="tagline">7 nights · 5 stalls · 272 chain-words · 3 juragan bosses</p>
+      <p class="best" id="best-score">No score yet — be the first Juragan Pasar!</p>
+    </div>
+    <div class="howto">
+      <h2>HOW TO PLAY — THE TWIST</h2>
+      <p class="twist">This is <b>not</b> a guessing game. It is a <b>word CHAIN</b>: every new word must
+      <b>start with the LAST TWO LETTERS</b> of the previous word.</p>
+      <p class="example">PASAR → <b>AR</b>ANG → <b>NG</b>ANTUK → <b>UK</b>URAN → <b>AN</b>AK …</p>
+      <ul>
+        <li>🌙 Survive <b>7 nights</b> at 5 stalls. Each night needs 8–12 chained words before the timer per word runs out.</li>
+        <li>⏱ The timer shrinks every night: 25s → 20s → 18s → 16s → 14s → 12s → 10s. Words get longer too (min 3 → 5 letters).</li>
+        <li>👹 Nights 3, 5 and 7 end with a <b>Juragan boss</b>: chain 5 in a row from his hard starter word. 1 mistake allowed. Beat him: +500 pts and a stamp.</li>
+        <li>💯 Score: word length ×10 + 25 per rare letter (F, Q, V, X, Z) + streak ×5. Streak 5+ = <b>RAMAI RUSH</b>: double points for 5 words.</li>
+        <li>♥ 3 hearts. A wrong word or a timeout costs 1 heart and resets your streak. 0 hearts = game over.</li>
+        <li>⛔ Nights 4 and 7 ban one letter — words containing it are rejected.</li>
+        <li>🛟 Power-ups: <b>1</b> Kamus hint (×3) · <b>2</b> +10 seconds (×2) · <b>3</b> Huruf Liar — any real word counts once (×1).</li>
+        <li>⌨️ Type a word, press <b>Enter</b> to submit. Mouse or tap works for every button.</li>
+      </ul>
+      <p class="stalls">N1 Lapak Sate · N2 Lapak Batik · N3 Lapak Mainan 👹 · N4 Lapak Bunga · N5 Lapak Antik 👹 · N6 Lapak Wayang · N7 Lapak Juragan 👹</p>
+    </div>
+    <button id="btn-start" class="big-btn">▶ OPEN THE MARKET</button>
+    <p class="fine">272 real Indonesian words · all art drawn in code · sounds synthesised in code · no network, no downloads</p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen hidden">
+    <div class="hud">
+      <div class="hud-left"><span id="hud-night">Night 1 / 7</span><span id="hud-best" class="muted">Best 0</span></div>
+      <div class="hud-mid">SCORE <span id="hud-score">0</span></div>
+      <div class="hud-right"><span id="hud-hearts"></span> <button id="btn-mute" class="mini-btn">🔊 Sound on</button></div>
+    </div>
+    <div id="stall-banner" class="stall-banner"></div>
+    <div class="progress-row">
+      <span id="night-progress">Chains 0 / 8 tonight</span>
+      <div class="progress-bar"><div id="progress-fill"></div></div>
+      <span id="stamps"></span>
+    </div>
+    <div class="timer-row">
+      <span class="timer-label">⏱ TIME</span>
+      <div class="timer-bar"><div id="timer-fill"></div></div>
+      <span id="timer-text">25s</span>
+    </div>
+    <div id="boss-panel" class="boss-panel hidden">
+      <div id="boss-name"></div>
+      <div id="boss-dots"></div>
+    </div>
+    <div class="bigram-box">
+      <div id="bigram-label">Next word must start with</div>
+      <div id="bigram-big">AR</div>
+      <div id="bigram-sub"></div>
+      <div id="last-word" class="muted"></div>
+      <div id="banned-badge" class="banned hidden"></div>
+    </div>
+    <div id="chain-chips" class="chips"></div>
+    <form id="word-form" autocomplete="off">
+      <input id="word-input" type="text" placeholder="Type your word…" maxlength="20" autofocus>
+      <button id="btn-submit" type="submit">CHAIN IT ⏎</button>
+    </form>
+    <div id="feedback" class="feedback hidden"></div>
+    <div id="hint-line" class="hint hidden"></div>
+    <div class="powerups">
+      <button id="btn-kamus" class="pu-btn">📖 Kamus Hint <span class="key">1</span> <span id="pu-kamus-count">×3</span></button>
+      <button id="btn-time" class="pu-btn">⏱ +10 Seconds <span class="key">2</span> <span id="pu-time-count">×2</span></button>
+      <button id="btn-wild" class="pu-btn">🃏 Huruf Liar <span class="key">3</span> <span id="pu-wild-count">×1</span></button>
+    </div>
+    <div class="meters">
+      <span id="streak-label">Streak 0 · Best 0</span>
+      <div class="ramai-bar"><div id="ramai-fill"></div></div>
+      <span id="ramai-label">Ramai meter — streak 0/5 for double points</span>
+    </div>
+  </section>
+
+  <!-- ============ GAME OVER ============ -->
+  <section id="screen-over" class="screen hidden">
+    <h1 class="over-title">🌙 THE MARKET CLOSES…</h1>
+    <p class="over-sub">The lanterns go out. The Juragan shakes his head.</p>
+    <div class="final-score"><span>FINAL SCORE</span><b id="over-score">0</b></div>
+    <p id="over-detail" class="muted"></p>
+    <button id="btn-retry" class="big-btn">↻ TRY AGAIN TOMORROW NIGHT</button>
+  </section>
+
+  <!-- ============ WIN ============ -->
+  <section id="screen-win" class="screen hidden">
+    <h1 class="win-title">🎉 JURAGAN PASAR! 🎉</h1>
+    <p class="win-sub">Seven nights, three bosses beaten — the whole market is yours.</p>
+    <div class="final-score"><span>FINAL SCORE</span><b id="win-score">0</b></div>
+    <div id="win-stats" class="win-stats"></div>
+    <div id="win-stamps" class="stamps-row"></div>
+    <button id="btn-again" class="big-btn">▶ PLAY AGAIN</button>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+<script type="module" src="src/shots.js"></script>
+</body>
+</html>
